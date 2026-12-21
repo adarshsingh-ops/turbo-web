@@ -120,44 +120,431 @@ async function exportFiles() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-/* 6. Shortcut & mobile key helpers */
+/* 6. Shortcut & mobile key helpers + phone keyboard bridge */
 const KEY_INFO = {
+  F1:         { key: 'F1',         code: 'F1',          keyCode: 112 },
   F2:         { key: 'F2',         code: 'F2',          keyCode: 113 },
   F3:         { key: 'F3',         code: 'F3',          keyCode: 114 },
+  F4:         { key: 'F4',         code: 'F4',          keyCode: 115 },
   F5:         { key: 'F5',         code: 'F5',          keyCode: 116 },
+  F6:         { key: 'F6',         code: 'F6',          keyCode: 117 },
+  F7:         { key: 'F7',         code: 'F7',          keyCode: 118 },
+  F8:         { key: 'F8',         code: 'F8',          keyCode: 119 },
   F9:         { key: 'F9',         code: 'F9',          keyCode: 120 },
   F10:        { key: 'F10',        code: 'F10',         keyCode: 121 },
   Escape:     { key: 'Escape',     code: 'Escape',      keyCode: 27  },
   Enter:      { key: 'Enter',      code: 'Enter',       keyCode: 13  },
   Tab:        { key: 'Tab',        code: 'Tab',         keyCode: 9   },
+  Backspace:  { key: 'Backspace',  code: 'Backspace',   keyCode: 8   },
+  Insert:     { key: 'Insert',     code: 'Insert',      keyCode: 45  },
+  Delete:     { key: 'Delete',     code: 'Delete',      keyCode: 46  },
+  Home:       { key: 'Home',       code: 'Home',        keyCode: 36  },
+  End:        { key: 'End',        code: 'End',         keyCode: 35  },
+  PageUp:     { key: 'PageUp',     code: 'PageUp',      keyCode: 33  },
+  PageDown:   { key: 'PageDown',   code: 'PageDown',    keyCode: 34  },
+  Pause:      { key: 'Pause',      code: 'Pause',       keyCode: 19  },
   ArrowUp:    { key: 'ArrowUp',    code: 'ArrowUp',     keyCode: 38  },
   ArrowDown:  { key: 'ArrowDown',  code: 'ArrowDown',   keyCode: 40  },
   ArrowLeft:  { key: 'ArrowLeft',  code: 'ArrowLeft',   keyCode: 37  },
   ArrowRight: { key: 'ArrowRight', code: 'ArrowRight',  keyCode: 39  },
   Control:    { key: 'Control',    code: 'ControlLeft', keyCode: 17  },
-  Alt:        { key: 'Alt',        code: 'AltLeft',     keyCode: 18  }
+  Alt:        { key: 'Alt',        code: 'AltLeft',     keyCode: 18  },
+  Shift:      { key: 'Shift',      code: 'ShiftLeft',   keyCode: 16  }
 };
+const PLAIN_MAP = {
+  ' ': ['Space', 32], '-': ['Minus', 189], '=': ['Equal', 187],
+  '[': ['BracketLeft', 219], ']': ['BracketRight', 221],
+  '\\': ['Backslash', 220], ';': ['Semicolon', 186],
+  "'": ['Quote', 222], ',': ['Comma', 188], '.': ['Period', 190],
+  '/': ['Slash', 191], '`': ['Backquote', 192]
+};
+const SHIFTED_MAP = {
+  '!': ['Digit1', 49], '@': ['Digit2', 50], '#': ['Digit3', 51],
+  '$': ['Digit4', 52], '%': ['Digit5', 53], '^': ['Digit6', 54],
+  '&': ['Digit7', 55], '*': ['Digit8', 56], '(': ['Digit9', 57],
+  ')': ['Digit0', 48], '_': ['Minus', 189], '+': ['Equal', 187],
+  '{': ['BracketLeft', 219], '}': ['BracketRight', 221],
+  '|': ['Backslash', 220], ':': ['Semicolon', 186],
+  '"': ['Quote', 222], '<': ['Comma', 188], '>': ['Period', 190],
+  '?': ['Slash', 191], '~': ['Backquote', 192]
+};
+function charToKey(rawCh) {
+  const ch = { '“': '"', '”': '"', '‘': "'", '’': "'" }[rawCh] || rawCh;
+  if (ch === '\n' || ch === '\r') return { info: KEY_INFO.Enter, shift: false };
+  if (ch === '\t') return { info: KEY_INFO.Tab, shift: false };
+  if (/^[a-z]$/.test(ch)) {
+    const up = ch.toUpperCase();
+    return { info: { key: ch, code: `Key${up}`, keyCode: up.charCodeAt(0) }, shift: false };
+  }
+  if (/^[A-Z]$/.test(ch)) {
+    return { info: { key: ch, code: `Key${ch}`, keyCode: ch.charCodeAt(0) }, shift: true };
+  }
+  if (/^[0-9]$/.test(ch)) {
+    return { info: { key: ch, code: `Digit${ch}`, keyCode: ch.charCodeAt(0) }, shift: false };
+  }
+  if (PLAIN_MAP[ch]) {
+    const [code, keyCode] = PLAIN_MAP[ch];
+    return { info: { key: ch, code, keyCode }, shift: false };
+  }
+  if (SHIFTED_MAP[ch]) {
+    const [code, keyCode] = SHIFTED_MAP[ch];
+    return { info: { key: ch, code, keyCode }, shift: true };
+  }
+  return null;
+}
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const dispatchKey = (target, type, info, ctrl, alt) => target.dispatchEvent(
-  new KeyboardEvent(type, {
+const kbInput = $('kb-input');
+let keyQueue = Promise.resolve();
+
+function nudgeResize() {
+  [120, 350, 700].forEach(ms => setTimeout(() => dispatchEvent(new Event('resize')), ms));
+}
+
+const dispatchKey = (target, type, info, ctrl = false, alt = false, shift = false) =>
+  target.dispatchEvent(new KeyboardEvent(type, {
     key: info.key, code: info.code, keyCode: info.keyCode, which: info.keyCode,
-    ctrlKey: ctrl, altKey: alt, bubbles: true, cancelable: true
-  })
-);
-async function sendKey(keyName, ctrl = false, alt = false) {
-  const info = KEY_INFO[keyName];
-  if (!info || !running) return;
-  const target = document.querySelector('#dos canvas') || $('dos');
-  target.focus?.({ preventScroll: true });
-  if (ctrl) dispatchKey(target, 'keydown', KEY_INFO.Control, true, alt);
-  if (alt)  dispatchKey(target, 'keydown', KEY_INFO.Alt, ctrl, true);
-  if (ctrl || alt) await sleep(30);
-  dispatchKey(target, 'keydown', info, ctrl, alt);
-  await sleep(60);
-  dispatchKey(target, 'keyup', info, ctrl, alt);
-  if (ctrl || alt) await sleep(25);
-  if (alt)  dispatchKey(target, 'keyup', KEY_INFO.Alt, ctrl, false);
-  if (ctrl) dispatchKey(target, 'keyup', KEY_INFO.Control, false, false);
+    ctrlKey: ctrl, altKey: alt, shiftKey: shift, bubbles: true, cancelable: true
+  }));
+
+function queueKey(info, ctrl = false, alt = false, shift = false, holdMs = 60) {
+  keyQueue = keyQueue.then(async () => {
+    if (!info || !running) return;
+    const target = document.querySelector('#dos canvas') || $('dos');
+    // Don't blur kb-input while typing on the phone's software keyboard
+    if (document.activeElement !== kbInput) target.focus?.({ preventScroll: true });
+    if (ctrl)  dispatchKey(target, 'keydown', KEY_INFO.Control, true, alt, shift);
+    if (alt)   dispatchKey(target, 'keydown', KEY_INFO.Alt, ctrl, true, shift);
+    if (shift) dispatchKey(target, 'keydown', KEY_INFO.Shift, ctrl, alt, true);
+    if (ctrl || alt || shift) await sleep(20);
+    dispatchKey(target, 'keydown', info, ctrl, alt, shift);
+    await sleep(holdMs);
+    dispatchKey(target, 'keyup', info, ctrl, alt, shift);
+    if (ctrl || alt || shift) await sleep(15);
+    if (shift) dispatchKey(target, 'keyup', KEY_INFO.Shift, ctrl, alt, false);
+    if (alt)   dispatchKey(target, 'keyup', KEY_INFO.Alt, ctrl, false, false);
+    if (ctrl)  dispatchKey(target, 'keyup', KEY_INFO.Control, false, false, false);
+    await sleep(10);
+  }).catch(() => {});
+}
+
+function sendKey(keyName, ctrl = false, alt = false) {
+  queueKey(KEY_INFO[keyName], ctrl, alt, false, 60);
+}
+
+/* Phone software keyboard bridge */
+const openKbBtn = $('open-kb');
+const SENTINEL = 'x';
+let prevKb = SENTINEL;
+
+function resetKb() {
+  if (!kbInput) return;
+  kbInput.value = SENTINEL;
+  prevKb = SENTINEL;
+  try { kbInput.setSelectionRange(SENTINEL.length, SENTINEL.length); } catch {}
+}
+resetKb();
+
+function openPhoneKb() {
+  if (!kbInput) return;
+  if (document.activeElement === kbInput && (!osk || osk.hidden)) {
+    kbInput.blur();
+    return;
+  }
+  setOskOpen(false);
+  resetKb();
+  kbInput.focus({ preventScroll: true });
+}
+
+if (openKbBtn && kbInput) {
+  openKbBtn.onmousedown = e => e.preventDefault();
+  openKbBtn.onclick = openPhoneKb;
+
+  kbInput.onfocus = () => openKbBtn.setAttribute('aria-pressed', 'true');
+  kbInput.onblur = () => openKbBtn.setAttribute('aria-pressed', 'false');
+
+  kbInput.onkeydown = e => {
+    if (e.key === 'Tab' || e.key === 'Escape' || e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      sendKey(e.key);
+    }
+  };
+
+  kbInput.oninput = e => {
+    const val = kbInput.value;
+    if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') {
+      queueKey(KEY_INFO.Enter, false, false, false, 25);
+      resetKb();
+      return;
+    }
+    if (e.inputType === 'deleteContentBackward' && val === prevKb) {
+      queueKey(KEY_INFO.Backspace, false, false, false, 25);
+      return;
+    }
+
+    let common = 0;
+    const minLen = Math.min(prevKb.length, val.length);
+    while (common < minLen && prevKb[common] === val[common]) common++;
+
+    const removed = prevKb.length - common;
+    const added = val.slice(common);
+
+    for (let i = 0; i < removed; i++) queueKey(KEY_INFO.Backspace, false, false, false, 20);
+    for (const ch of added) {
+      const mapped = charToKey(ch);
+      if (mapped) queueKey(mapped.info, false, false, mapped.shift, 25);
+    }
+
+    prevKb = val;
+    if (!e.isComposing && (val.length === 0 || val.length > 16)) resetKb();
+  };
+
+  kbInput.oncompositionend = () => {
+    if (kbInput.value.length === 0 || kbInput.value.length > 16) resetKb();
+  };
+}
+
+/* Built-in coding keyboard (all C/C++ characters, sticky modifiers, Fn/Nav keys) */
+const osk = $('osk');
+const oskBtn = $('toggle-osk');
+const DIGIT_SHIFT = {
+  '1': '!', '2': '@', '3': '#', '4': '$', '5': '%',
+  '6': '^', '7': '&', '8': '*', '9': '(', '0': ')'
+};
+const CODING_SYMBOLS = [
+  '#', '<', '>', '(', ')', '{', '}', '[', ']', ';', ':', '"', "'",
+  '&', '|', '!', '=', '+', '-', '*', '/', '%', '\\', '_', ',', '.',
+  '^', '~', '?', '`', '@', '$'
+];
+const FN_NAV_KEYS = [
+  ['Esc', 'Escape'], ['F1', 'F1'], ['F2', 'F2'], ['F3', 'F3'], ['F4', 'F4'],
+  ['F5', 'F5'], ['F6', 'F6'], ['F7', 'F7'], ['F8', 'F8'], ['F9', 'F9'], ['F10', 'F10'],
+  ['Ins', 'Insert'], ['Del', 'Delete'], ['Home', 'Home'], ['End', 'End'],
+  ['PgUp', 'PageUp'], ['PgDn', 'PageDown'], ['Caps', '__CAPS__'], ['Break', '__BREAK__']
+];
+
+let shiftActive = false, capsActive = false, ctrlActive = false, altActive = false;
+let lastShiftTap = 0;
+const charBtns = [];
+const modBtns = {};
+
+function clearMods() {
+  shiftActive = false;
+  ctrlActive = false;
+  altActive = false;
+  updateOskVisuals();
+}
+
+function updateOskVisuals() {
+  const upper = shiftActive || capsActive;
+  const shiftDigits = shiftActive && !ctrlActive && !altActive;
+  for (const { btn, base, isDigit } of charBtns) {
+    btn.textContent = isDigit ? (shiftDigits ? DIGIT_SHIFT[base] : base)
+      : (upper ? base.toUpperCase() : base);
+  }
+  if (modBtns.shift) {
+    modBtns.shift.textContent = capsActive ? '⇪' : '⇧';
+    modBtns.shift.classList.toggle('active', shiftActive && !capsActive);
+    modBtns.shift.classList.toggle('caps', capsActive);
+    modBtns.shift.setAttribute('aria-pressed', String(shiftActive || capsActive));
+  }
+  if (modBtns.caps) {
+    modBtns.caps.classList.toggle('caps', capsActive);
+    modBtns.caps.setAttribute('aria-pressed', String(capsActive));
+  }
+  if (modBtns.ctrl) {
+    modBtns.ctrl.classList.toggle('active', ctrlActive);
+    modBtns.ctrl.setAttribute('aria-pressed', String(ctrlActive));
+  }
+  if (modBtns.alt) {
+    modBtns.alt.classList.toggle('active', altActive);
+    modBtns.alt.setAttribute('aria-pressed', String(altActive));
+  }
+}
+
+function pressCharKey(base) {
+  let ch = base;
+  const hasCtrlOrAlt = ctrlActive || altActive;
+  if (/^[a-z]$/.test(base) && !hasCtrlOrAlt && (shiftActive || capsActive)) {
+    ch = base.toUpperCase();
+  } else if (DIGIT_SHIFT[base] && shiftActive && !hasCtrlOrAlt) {
+    ch = DIGIT_SHIFT[base];
+  }
+  const mapped = charToKey(ch);
+  if (mapped) {
+    const useShift = mapped.shift || (shiftActive && hasCtrlOrAlt);
+    queueKey(mapped.info, ctrlActive, altActive, useShift, 40);
+  }
+  clearMods();
+}
+
+function pressSpecialKey(name) {
+  if (name === '__CAPS__') {
+    capsActive = !capsActive;
+    shiftActive = false;
+    updateOskVisuals();
+    return;
+  }
+  if (name === '__BREAK__') {
+    queueKey(KEY_INFO.Pause, true, altActive, shiftActive, 60);
+    clearMods();
+    return;
+  }
+  queueKey(KEY_INFO[name], ctrlActive, altActive, shiftActive, 45);
+  clearMods();
+}
+
+function makeKey(label, cls, onTap, repeatable = false) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `osk-key ${cls}`.trim();
+  b.textContent = label;
+  b.onmousedown = e => e.preventDefault();
+  if (repeatable) {
+    let delayId = null, repId = null;
+    const stop = () => {
+      clearTimeout(delayId); clearInterval(repId);
+      delayId = repId = null;
+    };
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      stop();
+      onTap();
+      delayId = setTimeout(() => { repId = setInterval(onTap, 95); }, 400);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
+    b.onclick = e => e.preventDefault();
+  } else {
+    b.onclick = onTap;
+  }
+  return b;
+}
+
+function buildOsk() {
+  if (!osk) return;
+  const bar = document.createElement('div');
+  bar.className = 'osk-bar';
+  const tabs = document.createElement('div');
+  tabs.className = 'osk-tabs';
+  const symTab = document.createElement('button');
+  symTab.type = 'button'; symTab.className = 'osk-tab'; symTab.textContent = 'Symbols';
+  symTab.setAttribute('aria-pressed', 'true');
+  const fnTab = document.createElement('button');
+  fnTab.type = 'button'; fnTab.className = 'osk-tab'; fnTab.textContent = 'Fn / Nav';
+  fnTab.setAttribute('aria-pressed', 'false');
+  tabs.append(symTab, fnTab);
+
+  const actions = document.createElement('div');
+  actions.className = 'osk-actions';
+  if (kbInput) {
+    const phoneBtn = document.createElement('button');
+    phoneBtn.type = 'button'; phoneBtn.className = 'osk-phone'; phoneBtn.textContent = 'Phone KB';
+    phoneBtn.onmousedown = e => e.preventDefault();
+    phoneBtn.onclick = openPhoneKb;
+    actions.append(phoneBtn);
+  }
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button'; closeBtn.textContent = '×'; closeBtn.setAttribute('aria-label', 'Close keyboard');
+  closeBtn.onclick = () => setOskOpen(false);
+  actions.append(closeBtn);
+  bar.append(tabs, actions);
+
+  const symStrip = document.createElement('div');
+  symStrip.className = 'osk-strip';
+  for (const sym of CODING_SYMBOLS) {
+    symStrip.append(makeKey(sym, '', () => pressCharKey(sym)));
+  }
+
+  const fnStrip = document.createElement('div');
+  fnStrip.className = 'osk-strip';
+  fnStrip.hidden = true;
+  for (const [label, keyName] of FN_NAV_KEYS) {
+    const cls = keyName === '__BREAK__' ? 'nav danger' : 'nav';
+    const b = makeKey(label, cls, () => pressSpecialKey(keyName));
+    if (keyName === '__CAPS__') modBtns.caps = b;
+    fnStrip.append(b);
+  }
+
+  symTab.onclick = () => {
+    symStrip.hidden = false; fnStrip.hidden = true;
+    symTab.setAttribute('aria-pressed', 'true');
+    fnTab.setAttribute('aria-pressed', 'false');
+  };
+  fnTab.onclick = () => {
+    symStrip.hidden = true; fnStrip.hidden = false;
+    symTab.setAttribute('aria-pressed', 'false');
+    fnTab.setAttribute('aria-pressed', 'true');
+  };
+
+  const addCharRow = (chars, prefix = [], suffix = []) => {
+    const row = document.createElement('div');
+    row.className = 'osk-row';
+    prefix.forEach(el => row.append(el));
+    for (const ch of chars) {
+      const b = makeKey(ch, '', () => pressCharKey(ch));
+      charBtns.push({ btn: b, base: ch, isDigit: /^[0-9]$/.test(ch) });
+      row.append(b);
+    }
+    suffix.forEach(el => row.append(el));
+    return row;
+  };
+
+  const tabKey = makeKey('Tab', 'mod f-tab', () => pressSpecialKey('Tab'));
+  const shiftKey = makeKey('⇧', 'mod f-shift', () => {
+    const now = Date.now();
+    if (capsActive) { capsActive = false; shiftActive = false; }
+    else if (shiftActive && now - lastShiftTap < 400) { capsActive = true; shiftActive = false; }
+    else { shiftActive = !shiftActive; }
+    lastShiftTap = now;
+    updateOskVisuals();
+  });
+  modBtns.shift = shiftKey;
+
+  const bkspKey = makeKey('⌫', 'mod f-bksp', () => pressSpecialKey('Backspace'), true);
+  const ctrlKey = makeKey('Ctrl', 'mod f-ctrl', () => { ctrlActive = !ctrlActive; updateOskVisuals(); });
+  const altKey = makeKey('Alt', 'mod f-alt', () => { altActive = !altActive; updateOskVisuals(); });
+  modBtns.ctrl = ctrlKey;
+  modBtns.alt = altKey;
+
+  const row5 = document.createElement('div');
+  row5.className = 'osk-row';
+  row5.append(
+    ctrlKey,
+    altKey,
+    makeKey('Space', 'f-space', () => pressCharKey(' ')),
+    makeKey('←', 'nav f-arrow', () => pressSpecialKey('ArrowLeft'), true),
+    makeKey('↑', 'nav f-arrow', () => pressSpecialKey('ArrowUp'), true),
+    makeKey('↓', 'nav f-arrow', () => pressSpecialKey('ArrowDown'), true),
+    makeKey('→', 'nav f-arrow', () => pressSpecialKey('ArrowRight'), true),
+    makeKey('↵', 'enter f-enter', () => pressSpecialKey('Enter'))
+  );
+
+  osk.append(
+    bar,
+    symStrip,
+    fnStrip,
+    addCharRow('1234567890'),
+    addCharRow('qwertyuiop'),
+    addCharRow('asdfghjkl', [tabKey]),
+    addCharRow('zxcvbnm', [shiftKey], [bkspKey]),
+    row5
+  );
+  updateOskVisuals();
+}
+
+function setOskOpen(open) {
+  if (!osk || !oskBtn) return;
+  osk.hidden = !open;
+  document.body.classList.toggle('osk-open', open);
+  oskBtn.setAttribute('aria-pressed', String(open));
+  if (open && kbInput && document.activeElement === kbInput) kbInput.blur();
+  if (!open) { capsActive = false; clearMods(); }
+  nudgeResize();
+}
+
+if (osk && oskBtn) {
+  buildOsk();
+  oskBtn.onclick = () => setOskOpen(osk.hidden);
 }
 
 /* 7. Buttons & controls */
@@ -207,7 +594,8 @@ const exitDosBtn = $('exit-dos-full');
 function setDosOnly(on) {
   document.body.classList.toggle('dos-only', on);
   exitDosBtn.hidden = !on;
-  setTimeout(() => dispatchEvent(new Event('resize')), 50);
+  if (on && osk && !osk.hidden) setOskOpen(false);
+  nudgeResize();
 }
 
 fsBtn.onclick = async () => {
@@ -244,5 +632,11 @@ addEventListener('fullscreenchange', () => {
 addEventListener('keydown', e => { if (/^F([1-9]|10)$/.test(e.key)) e.preventDefault(); }, true);
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 
+/* Re-measure DOS canvas after phone rotation settles */
+addEventListener('orientationchange', nudgeResize);
+if (screen.orientation?.addEventListener) {
+  screen.orientation.addEventListener('change', nudgeResize);
+}
+
 run(boot);
-} 
+}

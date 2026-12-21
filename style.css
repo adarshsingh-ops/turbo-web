@@ -261,3 +261,163 @@ body.dos-only #dos {
 .exit-dos-full[hidden] {
   display: none;
 }
+
+
+/* Built-in coding keyboard */
+.osk {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 5px 6px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.osk[hidden] { display: none; }
+body.osk-open .mobile-keys { display: none; }
+body.dos-only .osk { display: none; }
+
+.osk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px 2px;
+}
+
+.osk-tabs,
+.osk-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.osk-bar button {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.osk-bar .osk-tab[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.osk-bar .osk-phone {
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.osk-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 1px 0;
+}
+
+.osk-strip::-webkit-scrollbar { display: none; }
+.osk-strip[hidden] { display: none; }
+
+.osk-strip .osk-key {
+  flex: 0 0 auto;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  font: 600 13.5px/1 ui-monospace, Consolas, monospace;
+  color: var(--accent);
+  background: #0b1220;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.osk-row {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.osk-key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 14px/1 ui-monospace, Consolas, monospace;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.osk-key:active {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+.osk-key.mod,
+.osk-key.nav {
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #243247;
+}
+
+.osk-key.active {
+  color: #fff;
+  background: #0284c7;
+  border-color: var(--accent);
+}
+
+.osk-key.caps {
+  color: #fff;
+  background: #7c3aed;
+  border-color: #a78bfa;
+}
+
+.osk-key.enter {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.osk-key.enter:active { background: var(--green-hover); }
+.osk-key.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+
+.osk-key.f-tab { flex-grow: 1.25; }
+.osk-key.f-shift { flex-grow: 1.4; }
+.osk-key.f-bksp { flex-grow: 1.45; }
+.osk-key.f-ctrl { flex-grow: 1.2; }
+.osk-key.f-alt { flex-grow: 1.05; }
+.osk-key.f-space { flex-grow: 2.8; font-size: 11px; color: var(--muted); }
+.osk-key.f-arrow { flex-grow: 0.92; font-size: 13px; }
+.osk-key.f-enter { flex-grow: 1.5; }
+
+/* Keep Turbo C++ visible with built-in keyboard open on rotated phones */
+@media (max-height: 540px) {
+  .osk { gap: 3px; padding: 3px 4px 4px; }
+  .osk-bar button { padding: 2px 7px; font-size: 11px; }
+  .osk-strip .osk-key { height: 26px; min-width: 30px; font-size: 12.5px; }
+  .osk-key { height: 28px; font-size: 12.5px; }
+  .osk-key.mod, .osk-key.nav { font-size: 10.5px; }
+
+  body.osk-open #dos {
+    height: max(200px, calc(100dvh - 260px));
+  }
+}

@@ -18,6 +18,7 @@
       <button type="button" id="import">Import</button>
       <button type="button" id="export">Export</button>
       <button type="button" id="toggle-keys" aria-pressed="false">Keys</button>
+   <button type="button" id="toggle-osk" aria-pressed="false" title="Built-in coding keyboard">Keyboard</button>
       <button type="button" id="fullscreen">Fullscreen</button>
       <button type="button" id="dos-fullscreen" title="Turbo C++ only (no toolbar)">DOS Full</button>
     </nav>
@@ -36,7 +37,10 @@
 
   <main id="dos"></main>
 
+  <section id="osk" class="osk" aria-label="Built-in coding keyboard" hidden></section>
+
   <div id="mobile-keys" class="mobile-keys" role="toolbar" aria-label="Mobile keys" hidden>
+    <button type="button" id="open-kb" aria-pressed="false">Phone KB</button>
     <button type="button" data-key="Escape">Esc</button>
     <button type="button" data-key="Tab">Tab</button>
     <button type="button" data-key="Enter">Enter</button>
@@ -46,6 +50,9 @@
     <button type="button" data-key="ArrowLeft" aria-label="Left arrow">←</button>
     <button type="button" data-key="ArrowRight" aria-label="Right arrow">→</button>
   </div>
+  <textarea id="kb-input" class="kb-input" aria-label="Mobile keyboard input"
+    autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+    inputmode="text" enterkeyhint="enter"></textarea>
 
   <footer class="statusbar">
     <span id="status" role="status">Loading Turbo C++…</span>
