@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turbo C++ IDE</title>
+  <link rel="stylesheet" href="vendor/js-dos/js-dos.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Turbo C++</h1>
+      <span class="badge">3.2</span>
+    </div>
+    <nav class="top-actions" aria-label="Workspace actions">
+      <button type="button" id="restart">Restart</button>
+      <button type="button" id="import">Import</button>
+      <button type="button" id="export">Export</button>
+      <button type="button" id="toggle-keys" aria-pressed="false">Keys</button>
+      <button type="button" id="fullscreen">Fullscreen</button>
+      <button type="button" id="dos-fullscreen" title="Turbo C++ only (no toolbar)">DOS Full</button>
+    </nav>
+    </nav>
+    <input type="file" id="sourceFiles" accept=".c,.cpp,.h,.txt,.dat,.zip" multiple hidden>
+  </header>
+
+  <div class="shortcut-bar" role="toolbar" aria-label="Turbo C++ shortcuts">
+    <button type="button" data-key="F2"><kbd>F2</kbd> Save</button>
+    <button type="button" data-key="F3"><kbd>F3</kbd> Open</button>
+    <button type="button" data-key="F9" data-alt="true"><kbd>Alt+F9</kbd> Compile</button>
+    <button type="button" data-key="F9" data-ctrl="true" class="run-btn"><kbd>Ctrl+F9</kbd> Run</button>
+    <button type="button" data-key="F5" data-alt="true"><kbd>Alt+F5</kbd> Output</button>
+    <button type="button" data-key="F5"><kbd>F5</kbd> Zoom</button>
+  </div>
+
+  <main id="dos"></main>
+
+  <div id="mobile-keys" class="mobile-keys" role="toolbar" aria-label="Mobile keys" hidden>
+    <button type="button" data-key="Escape">Esc</button>
+    <button type="button" data-key="Tab">Tab</button>
+    <button type="button" data-key="Enter">Enter</button>
+    <button type="button" data-key="F10">F10</button>
+    <button type="button" data-key="ArrowUp" aria-label="Up arrow">↑</button>
+    <button type="button" data-key="ArrowDown" aria-label="Down arrow">↓</button>
+    <button type="button" data-key="ArrowLeft" aria-label="Left arrow">←</button>
+    <button type="button" data-key="ArrowRight" aria-label="Right arrow">→</button>
+  </div>
+
+  <footer class="statusbar">
+    <span id="status" role="status">Loading Turbo C++…</span>
+    <span class="credit">Created by - Adarsh</span>
+  </footer>
+<button type="button" id="exit-dos-full" class="exit-dos-full" hidden>Exit Full</button>
+  <script src="vendor/js-dos/js-dos.js"></script>
+  <script src="vendor/fflate.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
