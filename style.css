@@ -196,39 +196,21 @@ button:disabled {
   min-width: 0;
   width: 100%;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #000;
   overflow: hidden;
 }
 
 #dos canvas {
+  position: absolute !important;
   display: block !important;
-  margin: auto !important;
-  image-rendering: pixelated;
-}
-
-#dos.dos-fit-w canvas {
-  width: 100% !important;
-  height: auto !important;
-  max-height: 100% !important;
-  aspect-ratio: 4 / 3;
-}
-
-#dos.dos-fit-h canvas {
-  height: 100% !important;
-  width: auto !important;
-  max-width: 100% !important;
-  aspect-ratio: 4 / 3;
-}
-
-#dos.dos-stretch canvas {
-  width: 100% !important;
-  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
   max-width: none !important;
   max-height: none !important;
-  object-fit: fill !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  transform: none !important;
+  image-rendering: pixelated;
 }
 
 /* Mobile keys strip */

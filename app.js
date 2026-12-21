@@ -128,36 +128,60 @@ let stretchMode = false;
 
 function fitCanvas() {
   if (!dosEl) return;
+  const dosRect = dosEl.getBoundingClientRect();
+  const w = Math.floor(dosRect.width);
+  const h = Math.floor(dosRect.height);
+  if (w < 10 || h < 10) return;
+
   const canvas = dosEl.querySelector('canvas');
-  if (canvas) {
-    let node = canvas.parentElement;
-    while (node && node !== dosEl) {
-      if (node.style.width !== '100%') node.style.width = '100%';
-      if (node.style.height !== '100%') node.style.height = '100%';
-      if (node.style.maxWidth !== '100%') node.style.maxWidth = '100%';
-      if (node.style.maxHeight !== '100%') node.style.maxHeight = '100%';
-      if (node.style.minWidth !== '0') node.style.minWidth = '0';
-      if (node.style.minHeight !== '0') node.style.minHeight = '0';
-      if (node === canvas.parentElement) {
-        if (node.style.display !== 'flex') node.style.display = 'flex';
-        if (node.style.alignItems !== 'center') node.style.alignItems = 'center';
-        if (node.style.justifyContent !== 'center') node.style.justifyContent = 'center';
-      }
-      node = node.parentElement;
+  if (!canvas) return;
+
+  // Keep intermediate js-dos wrappers full-size without overriding their display mode
+  let node = canvas.parentElement;
+  while (node && node !== dosEl) {
+    if (node.style.width !== '100%') node.style.width = '100%';
+    if (node.style.height !== '100%') node.style.height = '100%';
+    if (node.style.maxWidth !== '100%') node.style.maxWidth = '100%';
+    if (node.style.maxHeight !== '100%') node.style.maxHeight = '100%';
+    if (node.style.minWidth !== '0') node.style.minWidth = '0';
+    if (node.style.minHeight !== '0') node.style.minHeight = '0';
+    if (node.style.overflow !== 'visible') node.style.overflow = 'visible';
+    node = node.parentElement;
+  }
+
+  let cw = w, ch = h;
+  if (!stretchMode) {
+    if (w / h >= 4 / 3) {
+      ch = h;
+      cw = Math.min(w, Math.round((h * 4) / 3));
+    } else {
+      cw = w;
+      ch = Math.min(h, Math.round((w * 3) / 4));
     }
   }
-  const w = dosEl.clientWidth;
-  const h = dosEl.clientHeight;
-  if (w <= 0 || h <= 0) return;
-  if (stretchMode) {
-    dosEl.classList.remove('dos-fit-w', 'dos-fit-h');
-    dosEl.classList.add('dos-stretch');
-  } else {
-    dosEl.classList.remove('dos-stretch');
-    const wide = (w / h) >= (4 / 3);
-    dosEl.classList.toggle('dos-fit-h', wide);
-    dosEl.classList.toggle('dos-fit-w', !wide);
-  }
+
+  const set = (prop, val) => {
+    if (canvas.style.getPropertyValue(prop) !== val) {
+      canvas.style.setProperty(prop, val, 'important');
+    }
+  };
+
+  set('position', 'absolute');
+  set('margin', '0');
+  set('transform', 'none');
+  set('right', 'auto');
+  set('bottom', 'auto');
+
+  // Center strictly against #dos regardless of where js-dos's wrappers sit
+  const op = canvas.offsetParent || dosEl;
+  const opRect = op.getBoundingClientRect();
+  const left = Math.round(dosRect.left + (w - cw) / 2 - (opRect.left + op.clientLeft));
+  const top  = Math.round(dosRect.top  + (h - ch) / 2 - (opRect.top + op.clientTop));
+
+  set('width', `${cw}px`);
+  set('height', `${ch}px`);
+  set('left', `${left}px`);
+  set('top', `${top}px`);
 }
 
 function syncViewport() {
@@ -693,6 +717,7 @@ addEventListener('fullscreenchange', () => {
   const isFull = Boolean(document.fullscreenElement);
   fsBtn.textContent = isFull ? 'Exit Full' : 'Fullscreen';
   if (!isFull) setDosOnly(false);
+  nudgeResize();
 });
 
 /* Stop F-keys (like F5) and accidental tab closing from taking over */
