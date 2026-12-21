@@ -77,6 +77,7 @@ async function boot() {
     await player.editor.restart();   // reboot so DOS sees the restored files
   }
   running = true;
+  nudgeResize();
   say('Running. Press F2 in Turbo C++ to save your file.');
 }
 
@@ -120,7 +121,61 @@ async function exportFiles() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-/* 6. Shortcut & mobile key helpers + phone keyboard bridge */
+/* 6. Viewport sizing, canvas fit/stretch, shortcuts & keyboards */
+const dosEl = $('dos');
+const stretchBtn = $('toggle-stretch');
+let stretchMode = false;
+
+function fitCanvas() {
+  if (!dosEl) return;
+  const canvas = dosEl.querySelector('canvas');
+  if (canvas) {
+    let node = canvas.parentElement;
+    while (node && node !== dosEl) {
+      if (node.style.width !== '100%') node.style.width = '100%';
+      if (node.style.height !== '100%') node.style.height = '100%';
+      if (node.style.maxWidth !== '100%') node.style.maxWidth = '100%';
+      if (node.style.maxHeight !== '100%') node.style.maxHeight = '100%';
+      if (node.style.minWidth !== '0') node.style.minWidth = '0';
+      if (node.style.minHeight !== '0') node.style.minHeight = '0';
+      if (node === canvas.parentElement) {
+        if (node.style.display !== 'flex') node.style.display = 'flex';
+        if (node.style.alignItems !== 'center') node.style.alignItems = 'center';
+        if (node.style.justifyContent !== 'center') node.style.justifyContent = 'center';
+      }
+      node = node.parentElement;
+    }
+  }
+  const w = dosEl.clientWidth;
+  const h = dosEl.clientHeight;
+  if (w <= 0 || h <= 0) return;
+  if (stretchMode) {
+    dosEl.classList.remove('dos-fit-w', 'dos-fit-h');
+    dosEl.classList.add('dos-stretch');
+  } else {
+    dosEl.classList.remove('dos-stretch');
+    const wide = (w / h) >= (4 / 3);
+    dosEl.classList.toggle('dos-fit-h', wide);
+    dosEl.classList.toggle('dos-fit-w', !wide);
+  }
+}
+
+function syncViewport() {
+  const h = Math.round(window.visualViewport?.height || window.innerHeight);
+  if (h > 0) {
+    document.documentElement.style.setProperty('--app-h', `${h}px`);
+  }
+  fitCanvas();
+}
+
+function nudgeResize() {
+  syncViewport();
+  [80, 220, 450, 750].forEach(ms => setTimeout(() => {
+    syncViewport();
+    dispatchEvent(new Event('resize'));
+  }, ms));
+}
+
 const KEY_INFO = {
   F1:         { key: 'F1',         code: 'F1',          keyCode: 112 },
   F2:         { key: 'F2',         code: 'F2',          keyCode: 113 },
@@ -197,10 +252,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const kbInput = $('kb-input');
 let keyQueue = Promise.resolve();
 
-function nudgeResize() {
-  [120, 350, 700].forEach(ms => setTimeout(() => dispatchEvent(new Event('resize')), ms));
-}
-
 const dispatchKey = (target, type, info, ctrl = false, alt = false, shift = false) =>
   target.dispatchEvent(new KeyboardEvent(type, {
     key: info.key, code: info.code, keyCode: info.keyCode, which: info.keyCode,
@@ -210,8 +261,7 @@ const dispatchKey = (target, type, info, ctrl = false, alt = false, shift = fals
 function queueKey(info, ctrl = false, alt = false, shift = false, holdMs = 60) {
   keyQueue = keyQueue.then(async () => {
     if (!info || !running) return;
-    const target = document.querySelector('#dos canvas') || $('dos');
-    // Don't blur kb-input while typing on the phone's software keyboard
+    const target = dosEl.querySelector('canvas') || dosEl;
     if (document.activeElement !== kbInput) target.focus?.({ preventScroll: true });
     if (ctrl)  dispatchKey(target, 'keydown', KEY_INFO.Control, true, alt, shift);
     if (alt)   dispatchKey(target, 'keydown', KEY_INFO.Alt, ctrl, true, shift);
@@ -260,8 +310,14 @@ if (openKbBtn && kbInput) {
   openKbBtn.onmousedown = e => e.preventDefault();
   openKbBtn.onclick = openPhoneKb;
 
-  kbInput.onfocus = () => openKbBtn.setAttribute('aria-pressed', 'true');
-  kbInput.onblur = () => openKbBtn.setAttribute('aria-pressed', 'false');
+  kbInput.onfocus = () => {
+    openKbBtn.setAttribute('aria-pressed', 'true');
+    nudgeResize();
+  };
+  kbInput.onblur = () => {
+    openKbBtn.setAttribute('aria-pressed', 'false');
+    nudgeResize();
+  };
 
   kbInput.onkeydown = e => {
     if (e.key === 'Tab' || e.key === 'Escape' || e.key.startsWith('Arrow')) {
@@ -572,9 +628,20 @@ const keysBtn = $('toggle-keys');
 function setKeysOpen(open) {
   mobileKeys.hidden = !open;
   keysBtn.setAttribute('aria-pressed', String(open));
+  nudgeResize();
 }
 if (matchMedia('(max-width: 768px), (pointer: coarse)').matches) setKeysOpen(true);
 keysBtn.onclick = () => setKeysOpen(mobileKeys.hidden);
+
+/* Fit vs Stretch toggle */
+if (stretchBtn) {
+  stretchBtn.onclick = () => {
+    stretchMode = !stretchMode;
+    stretchBtn.setAttribute('aria-pressed', String(stretchMode));
+    stretchBtn.textContent = stretchMode ? 'Fit 4:3' : 'Stretch';
+    fitCanvas();
+  };
+}
 
 /* Bind shortcut & mobile key buttons without stealing canvas focus */
 document.querySelectorAll('[data-key]').forEach(btn => {
@@ -632,10 +699,23 @@ addEventListener('fullscreenchange', () => {
 addEventListener('keydown', e => { if (/^F([1-9]|10)$/.test(e.key)) e.preventDefault(); }, true);
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 
-/* Re-measure DOS canvas after phone rotation settles */
+/* Keep viewport and canvas synced across orientation & keyboard changes */
+syncViewport();
+addEventListener('resize', syncViewport);
 addEventListener('orientationchange', nudgeResize);
 if (screen.orientation?.addEventListener) {
   screen.orientation.addEventListener('change', nudgeResize);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', nudgeResize);
+}
+if (window.ResizeObserver && dosEl) {
+  new ResizeObserver(() => fitCanvas()).observe(dosEl);
+}
+if (window.MutationObserver && dosEl) {
+  new MutationObserver(() => {
+    if (dosEl.querySelector('canvas')) fitCanvas();
+  }).observe(dosEl, { childList: true, subtree: true });
 }
 
 run(boot);

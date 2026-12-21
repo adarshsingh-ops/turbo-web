@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Turbo C++ IDE</title>
   <link rel="stylesheet" href="vendor/js-dos/js-dos.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -18,10 +18,10 @@
       <button type="button" id="import">Import</button>
       <button type="button" id="export">Export</button>
       <button type="button" id="toggle-keys" aria-pressed="false">Keys</button>
-   <button type="button" id="toggle-osk" aria-pressed="false" title="Built-in coding keyboard">Keyboard</button>
-      <button type="button" id="fullscreen">Fullscreen</button>
+      <button type="button" id="toggle-osk" aria-pressed="false" title="Built-in coding keyboard">Keyboard</button>
+      <button type="button" id="toggle-stretch" aria-pressed="false" title="Switch between 4:3 Fit and full Stretch">Stretch</button>
+      <button type="button" id="fullscreen" title="Fullscreen with toolbar">Fullscreen</button>
       <button type="button" id="dos-fullscreen" title="Turbo C++ only (no toolbar)">DOS Full</button>
-    </nav>
     </nav>
     <input type="file" id="sourceFiles" accept=".c,.cpp,.h,.txt,.dat,.zip" multiple hidden>
   </header>
@@ -58,9 +58,11 @@
     <span id="status" role="status">Loading Turbo C++…</span>
     <span class="credit">Created by - Adarsh</span>
   </footer>
-<button type="button" id="exit-dos-full" class="exit-dos-full" hidden>Exit Full</button>
+
+  <button type="button" id="exit-dos-full" class="exit-dos-full" hidden>Exit Full</button>
+
   <script src="vendor/js-dos/js-dos.js"></script>
   <script src="vendor/fflate.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

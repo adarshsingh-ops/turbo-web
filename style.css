@@ -13,15 +13,30 @@
 
 * { box-sizing: border-box; }
 
-body {
+html, body {
   margin: 0;
-  height: 100dvh;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-h, 100dvh);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 button {
@@ -46,14 +61,21 @@ button:disabled {
   cursor: wait;
 }
 
+.topbar,
+.shortcut-bar,
+.mobile-keys,
+.osk,
+.statusbar {
+  flex: 0 0 auto;
+}
+
 /* Header */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 8px 14px;
+  gap: 8px 14px;
+  padding: 7px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -62,6 +84,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .brand h1 {
@@ -69,6 +92,7 @@ button:disabled {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 
 .badge {
@@ -82,14 +106,21 @@ button:disabled {
 
 .top-actions {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
+.top-actions::-webkit-scrollbar { display: none; }
+
 .top-actions button {
-  padding: 5px 11px;
+  padding: 5px 10px;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-color: var(--border);
   background: var(--surface-alt);
 }
@@ -104,11 +135,12 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 5px 14px;
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .shortcut-bar::-webkit-scrollbar { display: none; }
@@ -118,6 +150,7 @@ button:disabled {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  flex-shrink: 0;
   padding: 4px 10px;
   font-size: 12.5px;
   color: var(--muted);
@@ -158,11 +191,44 @@ button:disabled {
 
 /* Emulator container */
 #dos {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #000;
   overflow: hidden;
+}
+
+#dos canvas {
+  display: block !important;
+  margin: auto !important;
+  image-rendering: pixelated;
+}
+
+#dos.dos-fit-w canvas {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 100% !important;
+  aspect-ratio: 4 / 3;
+}
+
+#dos.dos-fit-h canvas {
+  height: 100% !important;
+  width: auto !important;
+  max-width: 100% !important;
+  aspect-ratio: 4 / 3;
+}
+
+#dos.dos-stretch canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
 }
 
 /* Mobile keys strip */
@@ -170,102 +236,59 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
   gap: 6px;
-  padding: 7px 10px;
+  padding: 6px 10px;
   background: var(--surface-alt);
   border-top: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
+.mobile-keys::-webkit-scrollbar { display: none; }
 .mobile-keys[hidden] { display: none; }
 
 .mobile-keys button {
-  min-width: 44px;
-  padding: 7px 11px;
+  flex-shrink: 0;
+  min-width: 42px;
+  padding: 7px 10px;
   font: 600 12.5px/1 ui-monospace, Consolas, monospace;
   background: var(--surface);
   border-color: var(--border);
-}
-
-/* Footer status bar */
-.statusbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 5px 14px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  font: 12px/1.4 ui-monospace, Consolas, monospace;
-}
-
-#status { color: var(--text); }
-
-.credit {
-  color: var(--muted);
   white-space: nowrap;
 }
 
-.credit:hover { color: var(--text); }
-
-@media (max-width: 768px) {
-  .topbar { padding: 7px 10px; }
-  .top-actions button { padding: 5px 9px; font-size: 12px; }
-  .shortcut-bar { padding: 6px 10px; }
-  .mobile-keys button { min-width: 40px; padding: 8px 10px; }
-  .statusbar { padding: 5px 10px; font-size: 11px; }
+#open-kb {
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.45);
 }
 
-@media (max-height: 500px) {
-  body { height: auto; min-height: 100dvh; overflow-y: auto; }
-  #dos { min-height: 240px; }
+#open-kb[aria-pressed="true"] {
+  color: #fff;
+  background: #0284c7;
+  border-color: #38bdf8;
 }
 
-/* Complete DOS-only fullscreen mode */
-body.dos-only .topbar,
-body.dos-only .shortcut-bar,
-body.dos-only .mobile-keys,
-body.dos-only .statusbar {
-  display: none;
-}
-
-body.dos-only #dos {
-  width: 100vw;
-  height: 100dvh;
-}
-
-.exit-dos-full {
+/* Invisible input that triggers the phone software keyboard */
+.kb-input {
   position: fixed;
-  top: 10px;
-  right: 12px;
-  z-index: 9999;
-  padding: 6px 12px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text);
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 6px;
-  opacity: 0.35;
-  backdrop-filter: blur(4px);
-  transition: opacity 0.15s ease, background 0.15s ease;
+  top: 8px;
+  left: 8px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+  resize: none;
+  background: transparent;
+  color: transparent;
 }
-
-.exit-dos-full:hover,
-.exit-dos-full:focus-visible {
-  opacity: 1;
-  background: rgba(30, 41, 59, 0.95);
-}
-
-.exit-dos-full[hidden] {
-  display: none;
-}
-
 
 /* Built-in coding keyboard */
 .osk {
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -409,15 +432,105 @@ body.dos-only .osk { display: none; }
 .osk-key.f-arrow { flex-grow: 0.92; font-size: 13px; }
 .osk-key.f-enter { flex-grow: 1.5; }
 
-/* Keep Turbo C++ visible with built-in keyboard open on rotated phones */
-@media (max-height: 540px) {
-  .osk { gap: 3px; padding: 3px 4px 4px; }
-  .osk-bar button { padding: 2px 7px; font-size: 11px; }
-  .osk-strip .osk-key { height: 26px; min-width: 30px; font-size: 12.5px; }
-  .osk-key { height: 28px; font-size: 12.5px; }
-  .osk-key.mod, .osk-key.nav { font-size: 10.5px; }
+/* Footer status bar */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 5px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+}
 
-  body.osk-open #dos {
-    height: max(200px, calc(100dvh - 260px));
+#status {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.credit {
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.credit:hover { color: var(--text); }
+
+/* Complete DOS-only fullscreen mode */
+body.dos-only .topbar,
+body.dos-only .shortcut-bar,
+body.dos-only .mobile-keys,
+body.dos-only .osk,
+body.dos-only .statusbar {
+  display: none;
+}
+
+body.dos-only #dos {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+}
+
+.exit-dos-full {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 9999;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  opacity: 0.45;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.exit-dos-full:hover,
+.exit-dos-full:focus-visible {
+  opacity: 1;
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.exit-dos-full[hidden] { display: none; }
+
+/* Phones (narrow portrait) */
+@media (max-width: 768px) {
+  .topbar { padding: 6px 10px; gap: 8px; }
+  .brand h1 { font-size: 14px; }
+  .top-actions button { padding: 4px 8px; font-size: 12px; }
+  .shortcut-bar { padding: 4px 10px; }
+  .mobile-keys { justify-content: flex-start; padding: 5px 8px; }
+  .statusbar { padding: 4px 10px; font-size: 11px; }
+}
+
+/* Phones rotated to landscape / short screens */
+@media (max-height: 540px) {
+  .topbar { padding: 3px 10px; gap: 8px; }
+  .brand h1 { font-size: 13px; }
+  .top-actions button { padding: 3px 8px; font-size: 11.5px; }
+
+  .shortcut-bar { padding: 3px 10px; }
+  .shortcut-bar button { padding: 2px 7px; font-size: 11px; }
+
+  .mobile-keys { justify-content: flex-start; padding: 3px 8px; }
+  .mobile-keys button { min-width: 36px; padding: 5px 8px; font-size: 11.5px; }
+
+  .statusbar { padding: 2px 10px; font-size: 10px; line-height: 1.2; }
+
+  body.osk-open .shortcut-bar,
+  body.osk-open .statusbar {
+    display: none;
   }
+
+  .osk { gap: 2px; padding: 3px 4px 4px; }
+  .osk-bar button { padding: 2px 7px; font-size: 11px; }
+  .osk-strip .osk-key { height: 24px; min-width: 30px; font-size: 12px; }
+  .osk-key { height: 24px; font-size: 12px; }
+  .osk-key.mod, .osk-key.nav { font-size: 10px; }
 }
