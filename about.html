@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About &amp; User Manual — Online Turbo C++ 3.2 IDE</title>
+  <meta name="description" content="Complete user manual and guide for the Online Turbo C++ 3.2 Browser IDE. Learn how to write, compile, run, save, import/export ZIP files, and use the mobile coding keyboard on any device.">
+  <link rel="canonical" href="https://adarshsingh-ops.github.io/turbo-web/about.html">
+
+  <meta property="og:title" content="About &amp; User Manual — Online Turbo C++ 3.2 IDE">
+  <meta property="og:description" content="Zero-install Turbo C++ 3.2 in your browser. Complete guide covering shortcuts, mobile coding keyboard, autosave, ZIP import/export, and FAQ.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://adarshsingh-ops.github.io/turbo-web/about.html">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Online Turbo C++ 3.2 IDE",
+    "url": "https://adarshsingh-ops.github.io/turbo-web/",
+    "description": "Browser-based Turbo C++ 3.2 IDE powered by WebAssembly (js-dos) with autosave, built-in coding keyboard, native mobile keyboard bridge, and ZIP import/export.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires a modern web browser with JavaScript and WebAssembly enabled.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Adarsh Kumar",
+      "url": "https://github.com/adarshsingh-ops"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --hover: #334155;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15.5px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Sticky Header */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(30, 41, 59, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand:hover { text-decoration: none; }
+
+    .badge {
+      font: 600 11px/1 ui-monospace, Consolas, monospace;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--hover);
+      text-decoration: none;
+    }
+
+    .nav-links .cta-btn {
+      color: #fff;
+      background: var(--green);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .nav-links .cta-btn:hover {
+      background: var(--green-hover);
+      color: #fff;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 18px 56px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 30px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font: 600 12px/1 ui-monospace, Consolas, monospace;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.3px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4.5vw, 38px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      max-width: 68ch;
+      color: var(--muted);
+      font-size: 16.5px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14.5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--hover);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-hover);
+      border-color: var(--green-hover);
+      color: #fff;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .toc-card {
+      display: block;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .toc-card:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+      text-decoration: none;
+    }
+
+    .toc-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+      color: var(--accent);
+    }
+
+    .toc-card span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section[id] {
+      padding: 34px 0 6px;
+      scroll-margin-top: 70px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 17.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    p { margin: 0 0 14px; }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      font-size: 15.5px;
+      color: var(--accent);
+    }
+
+    .card p:last-child,
+    .card ul:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 14.5px;
+    }
+
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    .callout strong { color: var(--text); }
+
+    /* Code & Keyboard Badges */
+    kbd {
+      display: inline-block;
+      font: 600 12px/1.1 ui-monospace, Consolas, monospace;
+      color: var(--text);
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    code {
+      font: 500 13.5px/1.4 ui-monospace, Consolas, monospace;
+      color: #bae6fd;
+      background: var(--surface-alt);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      margin: 12px 0 18px;
+      padding: 14px 16px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      font: 13.5px/1.55 ui-monospace, Consolas, monospace;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
+
+    .sym-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 16px;
+    }
+
+    .sym-strip code {
+      min-width: 30px;
+      text-align: center;
+      padding: 4px 7px;
+      color: var(--accent);
+      background: #0b1220;
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 480px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    /* FAQ Accordions */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 13px 16px;
+      font-weight: 600;
+      font-size: 15px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      font: 700 18px/1 ui-monospace, Consolas, monospace;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after { content: "−"; }
+
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .faq-body {
+      padding: 13px 16px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .faq-body p:last-child { margin-bottom: 0; }
+
+    /* Tech pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .pill {
+      font: 600 12.5px/1 ui-monospace, Consolas, monospace;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 6px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .navbar { padding: 8px 12px; }
+      .brand { font-size: 14.5px; }
+      .nav-links a { padding: 5px 8px; font-size: 12.5px; }
+      .hero { padding: 28px 0 22px; }
+      h2 { font-size: 21px; }
+      .container { padding: 0 14px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a class="brand" href="./">
+      Turbo C++ <span class="badge">3.2</span>
+    </a>
+    <nav class="nav-links" aria-label="Guide sections">
+      <a href="#quickstart">Start</a>
+      <a href="#controls">Controls</a>
+      <a href="#mobile">Mobile</a>
+      <a href="#files">Files</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">About</a>
+      <a class="cta-btn" href="./">Open IDE</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="eyebrow">User Manual &amp; Project Overview</span>
+      <h1>Online Turbo C++ 3.2 IDE</h1>
+      <p>
+        Run the genuine Turbo C++ 3.2 environment directly inside your web browser—no installers,
+        no DOSBox setup, and no account required. Write, compile, run, save, and export C and C++
+        programs on Windows, macOS, Linux, Android, and iOS.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./">Open Turbo C++ IDE →</a>
+        <a class="btn" href="#quickstart">Read User Manual</a>
+        <a class="btn" href="#about">About This Project</a>
+      </div>
+
+      <div class="toc-grid">
+        <a class="toc-card" href="#quickstart">
+          <strong>1. Quick Start</strong>
+          <span>Write &amp; run your first C program</span>
+        </a>
+        <a class="toc-card" href="#controls">
+          <strong>2. Toolbar &amp; Views</strong>
+          <span>Buttons, Fit 4:3, Stretch &amp; Fullscreen</span>
+        </a>
+        <a class="toc-card" href="#mobile">
+          <strong>3. Mobile Keyboards</strong>
+          <span>Built-in coding keys &amp; Phone KB</span>
+        </a>
+        <a class="toc-card" href="#files">
+          <strong>4. Saving &amp; ZIP</strong>
+          <span>C:\WORK, autosave, Import &amp; Export</span>
+        </a>
+        <a class="toc-card" href="#shortcuts">
+          <strong>5. Shortcuts</strong>
+          <span>Essential Turbo C++ key combos</span>
+        </a>
+        <a class="toc-card" href="#faq">
+          <strong>6. Help &amp; FAQ</strong>
+          <span>Quick fixes for common issues</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 1. Quick Start -->
+    <section id="quickstart">
+      <h2>1. Quick Start: Run Your First Program</h2>
+      <p>When you open the IDE, DOSBox boots Turbo C++ 3.2 automatically in your browser and restores any previously saved files from <code>C:\WORK</code>. Wait until the bottom status bar displays <em>"Running. Press F2 in Turbo C++ to save your file."</em></p>
+
+      <ol>
+        <li>Click inside the blue Turbo C++ editor screen (or tap <strong>Keyboard</strong> / <strong>Phone KB</strong> on mobile).</li>
+        <li>If no file is open yet, open the top menu with <kbd>F10</kbd> → <strong>File</strong> → <strong>New</strong> (or press <kbd>F3</kbd> to open an existing file).</li>
+        <li>Type this sample C program:</li>
+      </ol>
+
+      <pre><code>#include &lt;stdio.h&gt;
+#include &lt;conio.h&gt;
+
+void main() {
+    clrscr();
+    printf("Hello from Turbo C++ in the browser!\n");
+    getch();
+}</code></pre>
+
+      <ol start="4">
+        <li>Press <kbd>F2</kbd> (or click <strong>F2 Save</strong> in the shortcut bar) and name your file using an 8.3 DOS name such as <code>HELLO.C</code> or <code>LAB1.CPP</code>.</li>
+        <li>Click <strong>Alt+F9 Compile</strong> to check for errors or warnings.</li>
+        <li>Click the green <strong>Ctrl+F9 Run</strong> button to execute your program.</li>
+        <li>If the output closes or you want to check it again, click <strong>Alt+F5 Output</strong>.</li>
+      </ol>
+
+      <div class="callout">
+        <strong>Tip:</strong> Classic Turbo C++ uses <code>#include &lt;conio.h&gt;</code> with <code>clrscr();</code> to clear the screen and <code>getch();</code> to pause output until you press a key. Standard <code>int main()</code> with <code>return 0;</code> also works.
+      </div>
+    </section>
+
+    <!-- 2. Toolbar & Controls -->
+    <section id="controls">
+      <h2>2. Interface &amp; Toolbar Guide</h2>
+
+      <h3>Top Bar Buttons</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Button</th>
+              <th>What It Does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Restart</strong></td>
+              <td>Saves your <code>C:\WORK</code> files to browser storage and reboots Turbo C++. Useful if DOS freezes or you want a fresh boot.</td>
+            </tr>
+            <tr>
+              <td><strong>Import</strong></td>
+              <td>Uploads <code>.c</code>, <code>.cpp</code>, <code>.h</code>, <code>.txt</code>, <code>.dat</code>, or <code>.zip</code> files from your device directly into <code>C:\WORK</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Export</strong></td>
+              <td>Downloads all saved files in <code>C:\WORK</code> as a single <code>turbo-work.zip</code> archive for backup or sharing.</td>
+            </tr>
+            <tr>
+              <td><strong>Keys</strong></td>
+              <td>Shows or hides the slim mobile toolbar containing <strong>Phone KB</strong>, <strong>Esc</strong>, <strong>Tab</strong>, <strong>Enter</strong>, <strong>F10</strong>, and arrow keys. Opens automatically on phones and tablets.</td>
+            </tr>
+            <tr>
+              <td><strong>Keyboard</strong></td>
+              <td>Opens the built-in coding keyboard designed specifically for touchscreens with every C/C++ symbol, function keys, and sticky modifiers.</td>
+            </tr>
+            <tr>
+              <td><strong>Stretch / Fit 4:3</strong></td>
+              <td>Switches between the sharp, centered <strong>4:3</strong> Turbo C++ aspect ratio (default) and an edge-to-edge stretched screen that fills the entire display area.</td>
+            </tr>
+            <tr>
+              <td><strong>Fullscreen</strong></td>
+              <td>Enters fullscreen mode while keeping the top toolbar, shortcut bar, and status bar visible. Button updates to <strong>Exit Full</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>DOS Full</strong></td>
+              <td>Hides all toolbars so only Turbo C++ fills the screen. Use the subtle <strong>Exit Full</strong> button in the top-right corner (or press <kbd>Esc</kbd> in desktop fullscreen) to return.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>One-Tap Shortcut Bar</h3>
+      <p>The strip below the top bar sends real DOS keyboard events straight into Turbo C++—ideal when your laptop shares <kbd>F</kbd>-keys with volume/brightness or when coding on a touchscreen:</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>File Actions</h3>
+          <ul>
+            <li><kbd>F2</kbd> <strong>Save</strong> — write current buffer to <code>C:\WORK</code></li>
+            <li><kbd>F3</kbd> <strong>Open</strong> — browse &amp; open files</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Build &amp; Execute</h3>
+          <ul>
+            <li><kbd>Alt+F9</kbd> <strong>Compile</strong> — check syntax errors</li>
+            <li><kbd>Ctrl+F9</kbd> <strong>Run</strong> — compile &amp; run program</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Screen Control</h3>
+          <ul>
+            <li><kbd>Alt+F5</kbd> <strong>Output</strong> — view console screen</li>
+            <li><kbd>F5</kbd> <strong>Zoom</strong> — expand/restore editor window</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Mobile & Touchscreen -->
+    <section id="mobile">
+      <h2>3. Using Turbo C++ on Mobile &amp; Touchscreens</h2>
+      <p>Because Turbo C++ runs inside a graphics <code>&lt;canvas&gt;</code>, mobile browsers will not pop up a keyboard automatically when you tap the blue editor. This IDE solves that by giving you <strong>two keyboard options</strong>—switch between them anytime.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Option A: Built-in Coding Keyboard (<code>Keyboard</code>)</h3>
+          <p>Best for writing C/C++ syntax comfortably without hunting across phone symbol pages:</p>
+          <ul>
+            <li><strong>Symbols tab:</strong> swipeable strip with all 32 coding characters right at your fingertips.</li>
+            <li><strong>Fn / Nav tab:</strong> <kbd>Esc</kbd>, <kbd>F1</kbd>–<kbd>F10</kbd>, <kbd>Ins</kbd>, <kbd>Del</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>PgUp</kbd>, <kbd>PgDn</kbd>, <kbd>Caps</kbd>, and <kbd>Break</kbd>.</li>
+            <li><strong>Single-tap <kbd>⇧</kbd>:</strong> shifts the next key only (digits preview <code>!@#$%^&amp;*()</code>).</li>
+            <li><strong>Double-tap <kbd>⇧</kbd> (or tap <code>Caps</code>):</strong> turns on Caps Lock (purple highlight).</li>
+            <li><strong>Sticky <kbd>Ctrl</kbd> / <kbd>Alt</kbd>:</strong> tap once to latch for shortcuts like <kbd>Ctrl+F9</kbd> or <kbd>Ctrl+Y</kbd>.</li>
+            <li><strong>Hold to repeat:</strong> hold <kbd>⌫</kbd> or any arrow key to delete or move continuously.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Option B: Native Device Keyboard (<code>Phone KB</code>)</h3>
+          <p>Best when you want your familiar Android (Gboard) or iPhone keyboard for fast prose and identifiers:</p>
+          <ul>
+            <li>Tap <strong>Phone KB</strong> inside the bottom <strong>Keys</strong> strip, or inside the header of the built-in keyboard.</li>
+            <li>The built-in keyboard tucks away automatically so both keyboards never overlap.</li>
+            <li>Supports letters, numbers, symbols, <code>Enter</code>, <code>Backspace</code>, <code>Tab</code>, <code>Esc</code>, and smart-quote cleanup (converts curly quotes <code>“” ‘’</code> into straight C quotes <code>" '</code>).</li>
+            <li>Tap outside or tap <strong>Phone KB</strong> again to dismiss it.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>All 32 Quick Symbols Included</h3>
+      <div class="sym-strip" aria-label="Coding symbols on the built-in keyboard">
+        <code>#</code><code>&lt;</code><code>&gt;</code><code>(</code><code>)</code><code>{</code><code>}</code><code>[</code><code>]</code>
+        <code>;</code><code>:</code><code>"</code><code>'</code><code>&amp;</code><code>|</code><code>!</code><code>=</code><code>+</code>
+        <code>-</code><code>*</code><code>/</code><code>%</code><code>\</code><code>_</code><code>,</code><code>.</code><code>^</code>
+        <code>~</code><code>?</code><code>`</code><code>@</code><code>$</code>
+      </div>
+
+      <h3>Landscape Rotation &amp; Display Tips</h3>
+      <ul>
+        <li>The IDE automatically tracks your phone's active screen height (including when the phone keyboard pops up) so the Turbo C++ screen stays visible in both portrait and landscape.</li>
+        <li>In landscape, the toolbars shrink into compact horizontally scrollable strips—swipe left or right on a bar if you don't see every button.</li>
+        <li>Tap <strong>Stretch</strong> if you prefer filling the entire widescreen display, or keep <strong>Fit 4:3</strong> for crisp, undistorted DOS text.</li>
+      </ul>
+    </section>
+
+    <!-- 4. Saving, Autosave, Import & Export -->
+    <section id="files">
+      <h2>4. Saving, Autosave &amp; File Management</h2>
+
+      <div class="callout warn">
+        <strong>Important two-step save rule:</strong> Inside Turbo C++, your unsaved typing stays in DOS memory until you save it to disk. Always press <kbd>F2</kbd> (or click <strong>F2 Save</strong>) before closing the tab, refreshing, importing, or exporting!
+      </div>
+
+      <h3>How Autosave Works</h3>
+      <ul>
+        <li>Your source files inside Turbo C++ live in the folder <code>C:\WORK</code>.</li>
+        <li>Every <strong>3 seconds</strong>, this website automatically copies files from <code>C:\WORK</code> into your browser's local <strong>IndexedDB</strong> database (<code>turbo-web</code>).</li>
+        <li>The bottom status bar confirms saves with a timestamp, e.g., <em>"Saved 2 file(s) at 10:15:30 AM"</em>.</li>
+        <li>Temporary/compiled artifacts (<code>.OBJ</code>, <code>.EXE</code>, <code>.BAK</code>, <code>.SWP</code>, <code>.MAP</code>, <code>.TDS</code>) are skipped automatically to keep storage fast and small.</li>
+        <li>Everything stays <strong>100% on your own device</strong>—no file is ever uploaded to a remote server.</li>
+      </ul>
+
+      <h3>Importing Files (PC or Phone)</h3>
+      <ul>
+        <li>Click <strong>Import</strong> and pick one or more <code>.c</code>, <code>.cpp</code>, <code>.h</code>, <code>.txt</code>, <code>.dat</code>, or <code>.zip</code> files.</li>
+        <li><strong>DOS 8.3 filename limit:</strong> Filenames can have at most <strong>8 characters</strong> before the dot and up to <strong>3 characters</strong> after (letters, digits, <code>_</code>, or <code>-</code> only—no spaces). Valid examples: <code>LAB1.C</code>, <code>MATRIX.CPP</code>, <code>DATA.TXT</code>.</li>
+        <li>Line endings in <code>.c</code>, <code>.cpp</code>, <code>.h</code>, and <code>.txt</code> files are automatically converted to DOS format (<code>CRLF</code>).</li>
+        <li>Importing restarts Turbo C++ so DOS immediately sees the new files inside <code>C:\WORK</code>.</li>
+      </ul>
+
+      <h3>Exporting Backups</h3>
+      <p>Click <strong>Export</strong> anytime to download your entire <code>C:\WORK</code> folder as <code>turbo-work.zip</code>. Because clearing browser cookies/site data deletes IndexedDB storage, exporting a ZIP backup regularly is the safest way to keep lab assignments or move code between your phone and PC.</p>
+    </section>
+
+    <!-- 5. Shortcuts Table -->
+    <section id="shortcuts">
+      <h2>5. Essential Turbo C++ Keyboard Shortcuts</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Shortcut</th>
+              <th>Action in Turbo C++</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>F2</kbd></td><td>Save the active file to <code>C:\WORK</code></td></tr>
+            <tr><td><kbd>F3</kbd></td><td>Open an existing file</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>F3</kbd></td><td>Close the active editor window</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>F9</kbd></td><td>Compile the program (show errors &amp; warnings)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>F9</kbd></td><td>Compile, link, and run the program</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>F5</kbd></td><td>View the Output / User Screen</td></tr>
+            <tr><td><kbd>F5</kbd></td><td>Zoom (toggle full editor vs. split message window)</td></tr>
+            <tr><td><kbd>F6</kbd></td><td>Switch between open editor/message windows</td></tr>
+            <tr><td><kbd>F10</kbd></td><td>Jump to the top menu bar (File, Edit, Compile, Run...)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Delete the entire current line</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Insert</kbd></td><td>Copy selected text inside the editor</td></tr>
+            <tr><td><kbd>Shift</kbd> + <kbd>Insert</kbd></td><td>Paste copied text inside the editor</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Break</kbd></td><td>Stop a running program stuck in an infinite loop (tap <strong>Break</strong> under <strong>Fn / Nav</strong> on mobile)</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>X</kbd></td><td>Exit Turbo C++ to the DOS prompt</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. FAQ -->
+    <section id="faq">
+      <h2>6. Troubleshooting &amp; FAQ</h2>
+
+      <details open>
+        <summary>My program ran, flashed for a split second, and returned to the code. Why?</summary>
+        <div class="faq-body">
+          <p>Turbo C++ switches back to the editor right after <code>main()</code> finishes. Either include <code>#include &lt;conio.h&gt;</code> and put <code>getch();</code> right before the closing brace <code>}</code>, or click <strong>Alt+F5 Output</strong> anytime after running to inspect your output.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>I refreshed the page and my latest code changes were gone. What happened?</summary>
+        <div class="faq-body">
+          <p>Autosave runs every 3 seconds, but it reads files from the virtual disk (<code>C:\WORK</code>)—not unsaved text sitting in Turbo C++'s RAM editor. Always press <kbd>F2</kbd> (or tap <strong>F2 Save</strong>) before closing or refreshing the page.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Why did Import say to rename my file (like LAB1.C)?</summary>
+        <div class="faq-body">
+          <p>MS-DOS only recognizes classic <strong>8.3 filenames</strong>: up to 8 letters/numbers/<code>_</code>/<code>-</code> before the dot, and up to 3 after, with no spaces. Rename something like <code>my_assignment_1.c</code> to <code>ASSGN1.C</code> and import it again.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>My program is stuck in an infinite loop. How do I stop it?</summary>
+        <div class="faq-body">
+          <p>On a phone, open <strong>Keyboard</strong> → switch to <strong>Fn / Nav</strong> → tap the red <strong>Break</strong> key (it sends <kbd>Ctrl+Break</kbd>). On PC, press <kbd>Ctrl+Pause/Break</kbd>. If the emulator remains stuck, click <strong>Restart</strong>—anything you previously saved with <kbd>F2</kbd> reloads automatically.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Does this IDE support conio.h, iostream.h, and graphics.h?</summary>
+        <div class="faq-body">
+          <p>Yes. Because this site runs the real Turbo C++ 3.2 environment inside a WebAssembly DOSBox emulator rather than a fake text box, classic headers such as <code>stdio.h</code>, <code>conio.h</code>, <code>iostream.h</code>, <code>math.h</code>, and <code>graphics.h</code> (BGI graphics) work just like they do in college computer labs.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Are my programs uploaded to any server? Is my code private?</summary>
+        <div class="faq-body">
+          <p>No code is sent to any backend server. Compilation, execution, autosave (IndexedDB), and ZIP compression/extraction all run locally inside your browser.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Do I need to install anything or create an account?</summary>
+        <div class="faq-body">
+          <p>No. Just open the website in any modern browser (Chrome, Edge, Safari, or Firefox) and start coding. Because files live inside your browser's local storage, use <strong>Export</strong> to move programs between devices.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>The Turbo C++ screen looks small or leaves black bars on the side.</summary>
+        <div class="faq-body">
+          <p>By default, the canvas keeps Turbo C++'s original <strong>4:3</strong> proportions centered on screen so text stays crisp. Click <strong>Stretch</strong> in the top bar to expand it edge-to-edge, or click <strong>DOS Full</strong> to hide all surrounding toolbars.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 7. About Section -->
+    <section id="about">
+      <h2>About This Project</h2>
+      <p>
+        The <strong>Online Turbo C++ 3.2 IDE</strong> was built by <strong>Adarsh Kumar</strong>
+        (<a href="https://github.com/adarshsingh-ops" target="_blank" rel="noopener"><code>@adarshsingh-ops</code></a>),
+        a Bachelor of Computer Applications (BCA) student, to make practicing C and C++ effortless on any device—whether
+        you are on a college lab PC, a laptop without DOSBox configured, or a phone during revision.
+      </p>
+
+      <p>
+        Many browser-based C compilers skip classic Turbo C++ libraries like <code>conio.h</code> and
+        <code>graphics.h</code>, or break completely on mobile screens when rotated sideways. This project
+        brings the authentic Turbo C++ 3.2 workflow to the web with modern usability fixes: instant startup,
+        local autosave, one-tap shortcuts, dual mobile keyboards, responsive orientation handling, and easy
+        ZIP backups.
+      </p>
+
+      <h3>Technology Stack</h3>
+      <div class="pills">
+        <span class="pill">Turbo C++ 3.2</span>
+        <span class="pill">js-dos / DOSBox (WebAssembly)</span>
+        <span class="pill">HTML5</span>
+        <span class="pill">CSS3 (Flexbox &amp; visualViewport)</span>
+        <span class="pill">Vanilla JavaScript</span>
+        <span class="pill">IndexedDB</span>
+        <span class="pill">fflate (ZIP)</span>
+        <span class="pill">GitHub Pages</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Architecture &amp; Privacy</h3>
+          <p>Everything runs 100% client-side as a static web application hosted on GitHub Pages. DOSBox executes inside WebAssembly in your browser tab, <code>IndexedDB</code> persists <code>C:\WORK</code> locally, and <code>fflate</code> handles ZIP import and export entirely in memory—meaning zero server costs, zero login walls, and full privacy for your code.</p>
+        </div>
+        <div class="card">
+          <h3>Links</h3>
+          <ul>
+            <li><strong>Live IDE:</strong> <a href="https://adarshsingh-ops.github.io/turbo-web/">adarshsingh-ops.github.io/turbo-web</a></li>
+            <li><strong>Source / GitHub:</strong> <a href="https://github.com/adarshsingh-ops/turbo-web" target="_blank" rel="noopener">github.com/adarshsingh-ops/turbo-web</a></li>
+            <li><strong>Author:</strong> <a href="https://github.com/adarshsingh-ops" target="_blank" rel="noopener">Adarsh Kumar (adarshsingh-ops)</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Online Turbo C++ 3.2 IDE — Created by Adarsh Kumar</span>
+      <span>
+        <a href="./">← Back to IDE</a> &nbsp;·&nbsp;
+        <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+      </span>
+    </div>
+  </footer>
+
+</body>
+</html>
