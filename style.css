@@ -516,3 +516,22 @@ body.dos-only #dos {
   .osk-key { height: 24px; font-size: 12px; }
   .osk-key.mod, .osk-key.nav { font-size: 10px; }
 }
+
+/* Instant visual feedback on built-in keyboard (no 150ms button fade) */
+.osk-key {
+  transition: none;
+  -webkit-touch-callout: none;
+}
+
+.osk-key.pressed {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+.osk-key.enter.pressed {
+  background: var(--green-hover);
+}
+
+.osk-strip {
+  touch-action: pan-x;
+}

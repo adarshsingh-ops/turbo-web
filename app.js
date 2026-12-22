@@ -125,6 +125,14 @@ async function exportFiles() {
 const dosEl = $('dos');
 const stretchBtn = $('toggle-stretch');
 let stretchMode = false;
+let cachedCanvas = null;
+
+function getDosTarget() {
+  if (!cachedCanvas || !cachedCanvas.isConnected) {
+    cachedCanvas = dosEl?.querySelector('canvas') || null;
+  }
+  return cachedCanvas || dosEl;
+}
 
 function fitCanvas() {
   if (!dosEl) return;
@@ -135,6 +143,7 @@ function fitCanvas() {
 
   const canvas = dosEl.querySelector('canvas');
   if (!canvas) return;
+  cachedCanvas = canvas;
 
   // Keep intermediate js-dos wrappers full-size without overriding their display mode
   let node = canvas.parentElement;
@@ -247,8 +256,10 @@ const SHIFTED_MAP = {
   '"': ['Quote', 222], '<': ['Comma', 188], '>': ['Period', 190],
   '?': ['Slash', 191], '~': ['Backquote', 192]
 };
+const SMART_QUOTES = { '“': '"', '”': '"', '‘': "'", '’': "'" };
+
 function charToKey(rawCh) {
-  const ch = { '“': '"', '”': '"', '‘': "'", '’': "'" }[rawCh] || rawCh;
+  const ch = SMART_QUOTES[rawCh] || rawCh;
   if (ch === '\n' || ch === '\r') return { info: KEY_INFO.Enter, shift: false };
   if (ch === '\t') return { info: KEY_INFO.Tab, shift: false };
   if (/^[a-z]$/.test(ch)) {
@@ -274,7 +285,8 @@ function charToKey(rawCh) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const kbInput = $('kb-input');
-let keyQueue = Promise.resolve();
+const keyQueue = [];
+let keyDraining = false;
 
 const dispatchKey = (target, type, info, ctrl = false, alt = false, shift = false) =>
   target.dispatchEvent(new KeyboardEvent(type, {
@@ -282,28 +294,54 @@ const dispatchKey = (target, type, info, ctrl = false, alt = false, shift = fals
     ctrlKey: ctrl, altKey: alt, shiftKey: shift, bubbles: true, cancelable: true
   }));
 
-function queueKey(info, ctrl = false, alt = false, shift = false, holdMs = 60) {
-  keyQueue = keyQueue.then(async () => {
-    if (!info || !running) return;
-    const target = dosEl.querySelector('canvas') || dosEl;
-    if (document.activeElement !== kbInput) target.focus?.({ preventScroll: true });
-    if (ctrl)  dispatchKey(target, 'keydown', KEY_INFO.Control, true, alt, shift);
-    if (alt)   dispatchKey(target, 'keydown', KEY_INFO.Alt, ctrl, true, shift);
-    if (shift) dispatchKey(target, 'keydown', KEY_INFO.Shift, ctrl, alt, true);
-    if (ctrl || alt || shift) await sleep(20);
-    dispatchKey(target, 'keydown', info, ctrl, alt, shift);
-    await sleep(holdMs);
-    dispatchKey(target, 'keyup', info, ctrl, alt, shift);
-    if (ctrl || alt || shift) await sleep(15);
-    if (shift) dispatchKey(target, 'keyup', KEY_INFO.Shift, ctrl, alt, false);
-    if (alt)   dispatchKey(target, 'keyup', KEY_INFO.Alt, ctrl, false, false);
-    if (ctrl)  dispatchKey(target, 'keyup', KEY_INFO.Control, false, false, false);
-    await sleep(10);
-  }).catch(() => {});
+/* Dispatches immediately when idle and uses short holds for snappy typing */
+async function drainKeys() {
+  if (keyDraining) return;
+  keyDraining = true;
+  try {
+    while (keyQueue.length) {
+      const { info, ctrl, alt, shift, holdMs } = keyQueue.shift();
+      if (!info || !running) continue;
+      const target = getDosTarget();
+      if (!target) continue;
+
+      if (document.activeElement !== kbInput && document.activeElement !== target) {
+        target.focus?.({ preventScroll: true });
+      }
+
+      const hasMod = ctrl || alt || shift;
+      if (ctrl)  dispatchKey(target, 'keydown', KEY_INFO.Control, true, alt, shift);
+      if (alt)   dispatchKey(target, 'keydown', KEY_INFO.Alt, ctrl, true, shift);
+      if (shift) dispatchKey(target, 'keydown', KEY_INFO.Shift, ctrl, alt, true);
+      if (hasMod) await sleep(8);
+
+      dispatchKey(target, 'keydown', info, ctrl, alt, shift);
+      await sleep(holdMs);
+      dispatchKey(target, 'keyup', info, ctrl, alt, shift);
+
+      if (hasMod) {
+        await sleep(6);
+        if (shift) dispatchKey(target, 'keyup', KEY_INFO.Shift, ctrl, alt, false);
+        if (alt)   dispatchKey(target, 'keyup', KEY_INFO.Alt, ctrl, false, false);
+        if (ctrl)  dispatchKey(target, 'keyup', KEY_INFO.Control, false, false, false);
+      }
+      if (keyQueue.length) await sleep(4);
+    }
+  } catch {}
+  finally {
+    keyDraining = false;
+    if (keyQueue.length) drainKeys();
+  }
+}
+
+function queueKey(info, ctrl = false, alt = false, shift = false, holdMs = 14) {
+  if (!info || !running) return;
+  keyQueue.push({ info, ctrl, alt, shift, holdMs });
+  drainKeys();
 }
 
 function sendKey(keyName, ctrl = false, alt = false) {
-  queueKey(KEY_INFO[keyName], ctrl, alt, false, 60);
+  queueKey(KEY_INFO[keyName], ctrl, alt, false, 45);
 }
 
 /* Phone software keyboard bridge */
@@ -353,12 +391,12 @@ if (openKbBtn && kbInput) {
   kbInput.oninput = e => {
     const val = kbInput.value;
     if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') {
-      queueKey(KEY_INFO.Enter, false, false, false, 25);
+      queueKey(KEY_INFO.Enter, false, false, false, 14);
       resetKb();
       return;
     }
     if (e.inputType === 'deleteContentBackward' && val === prevKb) {
-      queueKey(KEY_INFO.Backspace, false, false, false, 25);
+      queueKey(KEY_INFO.Backspace, false, false, false, 14);
       return;
     }
 
@@ -369,10 +407,10 @@ if (openKbBtn && kbInput) {
     const removed = prevKb.length - common;
     const added = val.slice(common);
 
-    for (let i = 0; i < removed; i++) queueKey(KEY_INFO.Backspace, false, false, false, 20);
+    for (let i = 0; i < removed; i++) queueKey(KEY_INFO.Backspace, false, false, false, 14);
     for (const ch of added) {
       const mapped = charToKey(ch);
-      if (mapped) queueKey(mapped.info, false, false, mapped.shift, 25);
+      if (mapped) queueKey(mapped.info, false, false, mapped.shift, 14);
     }
 
     prevKb = val;
@@ -405,10 +443,12 @@ const FN_NAV_KEYS = [
 
 let shiftActive = false, capsActive = false, ctrlActive = false, altActive = false;
 let lastShiftTap = 0;
+let lastVisualState = '';
 const charBtns = [];
 const modBtns = {};
 
 function clearMods() {
+  if (!shiftActive && !ctrlActive && !altActive) return;
   shiftActive = false;
   ctrlActive = false;
   altActive = false;
@@ -418,9 +458,15 @@ function clearMods() {
 function updateOskVisuals() {
   const upper = shiftActive || capsActive;
   const shiftDigits = shiftActive && !ctrlActive && !altActive;
-  for (const { btn, base, isDigit } of charBtns) {
-    btn.textContent = isDigit ? (shiftDigits ? DIGIT_SHIFT[base] : base)
-      : (upper ? base.toUpperCase() : base);
+  const stateKey = `${upper ? 1 : 0}${shiftDigits ? 1 : 0}`;
+
+  if (stateKey !== lastVisualState) {
+    lastVisualState = stateKey;
+    for (const { btn, base, isDigit } of charBtns) {
+      btn.textContent = isDigit
+        ? (shiftDigits ? DIGIT_SHIFT[base] : base)
+        : (upper ? base.toUpperCase() : base);
+    }
   }
   if (modBtns.shift) {
     modBtns.shift.textContent = capsActive ? '⇪' : '⇧';
@@ -453,7 +499,7 @@ function pressCharKey(base) {
   const mapped = charToKey(ch);
   if (mapped) {
     const useShift = mapped.shift || (shiftActive && hasCtrlOrAlt);
-    queueKey(mapped.info, ctrlActive, altActive, useShift, 40);
+    queueKey(mapped.info, ctrlActive, altActive, useShift, 14);
   }
   clearMods();
 }
@@ -466,37 +512,88 @@ function pressSpecialKey(name) {
     return;
   }
   if (name === '__BREAK__') {
-    queueKey(KEY_INFO.Pause, true, altActive, shiftActive, 60);
+    queueKey(KEY_INFO.Pause, true, altActive, shiftActive, 40);
     clearMods();
     return;
   }
-  queueKey(KEY_INFO[name], ctrlActive, altActive, shiftActive, 45);
+  queueKey(KEY_INFO[name], ctrlActive, altActive, shiftActive, 16);
   clearMods();
 }
 
-function makeKey(label, cls, onTap, repeatable = false) {
+function makeKey(label, cls, onTap, opts = {}) {
+  const { repeatable = false, inStrip = false } = opts;
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `osk-key ${cls}`.trim();
   b.textContent = label;
   b.onmousedown = e => e.preventDefault();
+  b.onclick = e => e.preventDefault();
+
+  const press = () => b.classList.add('pressed');
+  const release = () => b.classList.remove('pressed');
+
+  if (inStrip) {
+    // Scrollable strips: allow horizontal swipes, fire on clean tap release
+    let startX = 0, startY = 0, moved = false, activeId = null;
+    b.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      activeId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+      press();
+    });
+    b.addEventListener('pointermove', e => {
+      if (e.pointerId !== activeId) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        moved = true;
+        release();
+      }
+    });
+    b.addEventListener('pointerup', e => {
+      if (e.pointerId !== activeId) return;
+      release();
+      if (!moved) onTap();
+      activeId = null;
+    });
+    ['pointercancel', 'pointerleave'].forEach(ev => {
+      b.addEventListener(ev, () => {
+        moved = true;
+        activeId = null;
+        release();
+      });
+    });
+    return b;
+  }
+
   if (repeatable) {
     let delayId = null, repId = null;
     const stop = () => {
-      clearTimeout(delayId); clearInterval(repId);
+      clearTimeout(delayId);
+      clearInterval(repId);
       delayId = repId = null;
+      release();
     };
     b.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
       e.preventDefault();
       stop();
+      press();
       onTap();
-      delayId = setTimeout(() => { repId = setInterval(onTap, 95); }, 400);
+      delayId = setTimeout(() => { repId = setInterval(onTap, 50); }, 320);
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
-    b.onclick = e => e.preventDefault();
-  } else {
-    b.onclick = onTap;
+    return b;
   }
+
+  // Instant touch-down trigger for main keyboard (handles overlapping two-thumb taps)
+  b.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    press();
+    onTap();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, release));
   return b;
 }
 
@@ -532,7 +629,7 @@ function buildOsk() {
   const symStrip = document.createElement('div');
   symStrip.className = 'osk-strip';
   for (const sym of CODING_SYMBOLS) {
-    symStrip.append(makeKey(sym, '', () => pressCharKey(sym)));
+    symStrip.append(makeKey(sym, '', () => pressCharKey(sym), { inStrip: true }));
   }
 
   const fnStrip = document.createElement('div');
@@ -540,7 +637,7 @@ function buildOsk() {
   fnStrip.hidden = true;
   for (const [label, keyName] of FN_NAV_KEYS) {
     const cls = keyName === '__BREAK__' ? 'nav danger' : 'nav';
-    const b = makeKey(label, cls, () => pressSpecialKey(keyName));
+    const b = makeKey(label, cls, () => pressSpecialKey(keyName), { inStrip: true });
     if (keyName === '__CAPS__') modBtns.caps = b;
     fnStrip.append(b);
   }
@@ -580,7 +677,7 @@ function buildOsk() {
   });
   modBtns.shift = shiftKey;
 
-  const bkspKey = makeKey('⌫', 'mod f-bksp', () => pressSpecialKey('Backspace'), true);
+  const bkspKey = makeKey('⌫', 'mod f-bksp', () => pressSpecialKey('Backspace'), { repeatable: true });
   const ctrlKey = makeKey('Ctrl', 'mod f-ctrl', () => { ctrlActive = !ctrlActive; updateOskVisuals(); });
   const altKey = makeKey('Alt', 'mod f-alt', () => { altActive = !altActive; updateOskVisuals(); });
   modBtns.ctrl = ctrlKey;
@@ -592,10 +689,10 @@ function buildOsk() {
     ctrlKey,
     altKey,
     makeKey('Space', 'f-space', () => pressCharKey(' ')),
-    makeKey('←', 'nav f-arrow', () => pressSpecialKey('ArrowLeft'), true),
-    makeKey('↑', 'nav f-arrow', () => pressSpecialKey('ArrowUp'), true),
-    makeKey('↓', 'nav f-arrow', () => pressSpecialKey('ArrowDown'), true),
-    makeKey('→', 'nav f-arrow', () => pressSpecialKey('ArrowRight'), true),
+    makeKey('←', 'nav f-arrow', () => pressSpecialKey('ArrowLeft'), { repeatable: true }),
+    makeKey('↑', 'nav f-arrow', () => pressSpecialKey('ArrowUp'), { repeatable: true }),
+    makeKey('↓', 'nav f-arrow', () => pressSpecialKey('ArrowDown'), { repeatable: true }),
+    makeKey('→', 'nav f-arrow', () => pressSpecialKey('ArrowRight'), { repeatable: true }),
     makeKey('↵', 'enter f-enter', () => pressSpecialKey('Enter'))
   );
 
