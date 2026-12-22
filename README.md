@@ -1,7 +1,7 @@
 # Turbo C++ in the browser
 
 ## How it fits together
-- **Your page** (HTML/CSS/JS) shows the buttons and stores files.
+- **The page** (HTML/CSS/JS) shows the buttons and stores files.
 - **js-dos 8.5.4** is DOSBox (a DOS PC emulator) compiled to WebAssembly, a fast format browsers can run.
 - **Turbo C++** is your own DOS program. It runs inside that pretend PC and compiles exactly as it did on DOS.
 - **The bundle** (`tc.jsdos`) is a ZIP holding your Turbo C++ folder plus `dosbox.conf`, the PC's startup settings.
